@@ -424,6 +424,7 @@ type GeminiChatGenerationConfig struct {
 	MediaProcessing            json.RawMessage       `json:"mediaProcessing,omitempty"`
 	Seed                       *int64                `json:"seed,omitempty"`
 	ResponseModalities         []string              `json:"responseModalities,omitempty"`
+	ResponseFormat             json.RawMessage       `json:"responseFormat,omitempty"`
 	ThinkingConfig             *GeminiThinkingConfig `json:"thinkingConfig,omitempty"`
 	SpeechConfig               json.RawMessage       `json:"speechConfig,omitempty"` // RawMessage to allow flexible speech config
 	ImageConfig                json.RawMessage       `json:"imageConfig,omitempty"`  // RawMessage to allow flexible image config
@@ -449,6 +450,7 @@ func (c *GeminiChatGenerationConfig) UnmarshalJSON(data []byte) error {
 		MediaResolutionSnake            MediaResolution       `json:"media_resolution,omitempty"`
 		MediaProcessingSnake            json.RawMessage       `json:"media_processing,omitempty"`
 		ResponseModalitiesSnake         []string              `json:"response_modalities,omitempty"`
+		ResponseFormatSnake             json.RawMessage       `json:"response_format,omitempty"`
 		ThinkingConfigSnake             *GeminiThinkingConfig `json:"thinking_config,omitempty"`
 		SpeechConfigSnake               json.RawMessage       `json:"speech_config,omitempty"`
 		ImageConfigSnake                json.RawMessage       `json:"image_config,omitempty"`
@@ -505,6 +507,9 @@ func (c *GeminiChatGenerationConfig) UnmarshalJSON(data []byte) error {
 	}
 	if len(aux.ResponseModalitiesSnake) > 0 {
 		c.ResponseModalities = aux.ResponseModalitiesSnake
+	}
+	if len(aux.ResponseFormatSnake) > 0 {
+		c.ResponseFormat = aux.ResponseFormatSnake
 	}
 	if aux.ThinkingConfigSnake != nil {
 		c.ThinkingConfig = aux.ThinkingConfigSnake

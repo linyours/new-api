@@ -8,6 +8,34 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestGeminiChatGenerationConfigResponseFormat(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want string
+	}{
+		{
+			name: "PNG with image and text output",
+			in:   `{"responseModalities":["TEXT","IMAGE"],"responseFormat":{"image":{"mimeType":"IMAGE_PNG"}}}`,
+			want: `{"responseModalities":["TEXT","IMAGE"],"responseFormat":{"image":{"mimeType":"IMAGE_PNG"}}}`,
+		},
+		{
+			name: "JPEG with snake case alias",
+			in:   `{"response_format":{"image":{"mimeType":"IMAGE_JPEG"}}}`,
+			want: `{"responseFormat":{"image":{"mimeType":"IMAGE_JPEG"}}}`,
+		},
+		{name: "unspecified", in: `{}`, want: `{}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var config GeminiChatGenerationConfig
+			require.NoError(t, kitutil.Unmarshal([]byte(tc.in), &config))
+			encoded, err := kitutil.Marshal(config)
+			require.NoError(t, err)
+			assert.JSONEq(t, tc.want, string(encoded))
+		})
+	}
+}
+
 func TestGeminiChatGenerationConfigPreservesExplicitZeroValuesCamelCase(t *testing.T) {
 	raw := []byte(`{
 		"contents":[{"role":"user","parts":[{"text":"hello"}]}],
